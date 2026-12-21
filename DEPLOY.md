@@ -42,6 +42,7 @@ Then **Deployments → ⋯ → Redeploy**.
 
 1. In Vercel, **Settings → Domains**, add `copypasta.dev` (and `www.copypasta.dev`, set to redirect to it).
 2. Vercel shows the DNS records to create. Add exactly those at your domain registrar. That's usually an `A` record for `@` and a `CNAME` for `www`.
+   - If your DNS is on **Cloudflare**, add the records there and set each one to **DNS only** (grey cloud), not Proxied, so Vercel can issue the certificate.
 3. Wait for Vercel to show the domain as valid. HTTPS is set up for you (`.dev` domains only work over HTTPS).
 
 ## 6. Check it works
