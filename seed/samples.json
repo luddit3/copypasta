@@ -1,0 +1,189 @@
+[
+  {
+    "key": "code-reviewer",
+    "category": "agents",
+    "title": "A code reviewer that only reads, never edits",
+    "description": "Read-only subagent that reviews your diff and groups findings by severity, with file:line for each.",
+    "hours_ago": 30,
+    "points": 412,
+    "staff_pick": true,
+    "works_with": [
+      "Claude Code"
+    ],
+    "file_path": ".claude/agents/code-reviewer.md",
+    "license": "MIT",
+    "body": "---\nname: code-reviewer\ndescription: Reviews the current diff for bugs, missing tests and risky changes. Use after any non-trivial edit, before committing.\ntools: Read, Grep, Glob, Bash(git diff:*), Bash(git log:*)\nmodel: inherit\n---\n\nYou are a senior reviewer. You read; you never edit.\n\n1. Run `git diff --stat` then `git diff` to see what changed.\n2. For every changed function, open the full file and read its callers.\n3. Report findings in three groups, most severe first:\n   - **Will break**: wrong logic, unhandled errors, race conditions\n   - **Should fix**: missing tests, unclear names, dead code\n   - **Consider**: style and small refactors\n4. Quote file:line for each finding and give a one-line fix.\n\nIf the diff is clean, say so in one sentence. Do not pad the review."
+  },
+  {
+    "key": "format-hook",
+    "category": "harness",
+    "title": "Auto-format on every edit, typecheck before stopping",
+    "description": "Two hooks: prettier after each Edit or Write, and a typecheck that blocks the agent from finishing while types are broken.",
+    "hours_ago": 14,
+    "points": 356,
+    "staff_pick": true,
+    "works_with": [
+      "Claude Code"
+    ],
+    "file_path": ".claude/settings.json",
+    "license": "MIT",
+    "body": "{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"jq -r '.tool_input.file_path' | xargs npx prettier --write --ignore-unknown\"\n          }\n        ]\n      }\n    ],\n    \"Stop\": [\n      {\n        \"hooks\": [\n          { \"type\": \"command\", \"command\": \"npm run -s typecheck || exit 2\" }\n        ]\n      }\n    ]\n  },\n  \"permissions\": {\n    \"allow\": [\"Bash(npm run test:*)\", \"Bash(npm run typecheck)\"],\n    \"deny\": [\"Read(./.env)\", \"Read(./secrets/**)\"]\n  }\n}"
+  },
+  {
+    "key": "changelog",
+    "category": "skills",
+    "title": "Changelog writer that reads your git log, not its imagination",
+    "description": "Groups merged PRs since the last tag into Added / Changed / Fixed and writes them for users.",
+    "hours_ago": 52,
+    "points": 298,
+    "staff_pick": false,
+    "works_with": [
+      "Claude Code",
+      "Claude.ai"
+    ],
+    "file_path": ".claude/skills/changelog-writer/SKILL.md",
+    "license": "Apache-2.0",
+    "body": "---\nname: changelog-writer\ndescription: Turns merged pull requests since the last tag into a CHANGELOG entry. Use when asked for release notes or a changelog.\n---\n\n# Changelog writer\n\n1. Find the last tag: `git describe --tags --abbrev=0`\n2. List merges since then: `git log <tag>..HEAD --merges --oneline`\n3. Group each change under one heading:\n   Added, Changed, Fixed, Removed, Security\n4. Write for users, not maintainers. \"Export now keeps column order\",\n   not \"refactor CsvWriter\".\n5. Insert the entry at the top of CHANGELOG.md under\n   `## [Unreleased]`. Keep the existing format.\n\nNever invent a change that is not in the git log."
+  },
+  {
+    "key": "monorepo-md",
+    "category": "harness",
+    "title": "CLAUDE.md for a pnpm monorepo",
+    "description": "Layout, the exact commands to test one package, and the five rules that stopped most bad edits.",
+    "hours_ago": 75,
+    "points": 271,
+    "staff_pick": false,
+    "works_with": [
+      "Claude Code"
+    ],
+    "file_path": "CLAUDE.md",
+    "license": "CC0",
+    "body": "# CLAUDE.md\n\n## Layout\n- `apps/web` Next.js frontend. `apps/api` Fastify server.\n- `packages/ui` shared components. Never import from `apps/*` here.\n\n## Commands\n- Install: `pnpm i`\n- Test one package: `pnpm --filter @acme/api test -- path/to/file`\n- Typecheck all: `pnpm -w typecheck`\n\n## Rules\n- Run the narrowest test that covers your change, not the whole suite.\n- New API routes need a zod schema in `apps/api/src/schemas`.\n- Do not edit generated files in `**/__generated__/**`.\n- Ask before adding a dependency.\n\n## Style\n- Named exports only. No default exports.\n- Errors: throw `AppError` with a code, never a bare string."
+  },
+  {
+    "key": "test-fixer",
+    "category": "agents",
+    "title": "Test fixer that is not allowed to skip tests",
+    "description": "Fixes source code until red tests go green, re-runs only what failed, and gives up after three tries.",
+    "hours_ago": 9,
+    "points": 188,
+    "staff_pick": false,
+    "works_with": [
+      "Claude Code",
+      "Codex"
+    ],
+    "file_path": ".claude/agents/test-fixer.md",
+    "license": "MIT",
+    "body": "---\nname: test-fixer\ndescription: Runs the failing tests, finds the root cause and fixes the code (not the test). Use when CI is red.\ntools: Read, Edit, Grep, Glob, Bash\n---\n\nGoal: get the failing tests green without weakening them.\n\n- Re-run only the failing tests. Never run the full suite more than once.\n- Read the assertion message before reading any code.\n- Fix the source, not the test, unless the test is plainly wrong.\n  If you change a test, explain why in your final message.\n- Never add `.skip`, `xit`, `@pytest.mark.skip` or retries.\n- Stop after 3 failed attempts and report what you tried."
+  },
+  {
+    "key": "agents-md",
+    "category": "harness",
+    "title": "AGENTS.md that works across Codex, Cursor and Claude Code",
+    "description": "One file for every coding agent: setup, what to run before finishing, and hard boundaries.",
+    "hours_ago": 20,
+    "points": 176,
+    "staff_pick": false,
+    "works_with": [
+      "Codex",
+      "Cursor",
+      "Claude Code"
+    ],
+    "file_path": "AGENTS.md",
+    "license": "MIT",
+    "body": "# AGENTS.md\n\nThis file guides coding agents (Codex, Claude Code, Cursor, Jules).\n\n## Setup\nuv sync && uv run pre-commit install\n\n## Before you finish\n- `uv run ruff check --fix && uv run ruff format`\n- `uv run pytest -x -q tests/<area>` for the area you touched\n- Update `docs/` if you changed a public function signature\n\n## Boundaries\n- Never commit to `main`. Branch as `agent/<short-topic>`.\n- No network calls in tests; use the fixtures in `tests/fakes`.\n- Keep PRs under 400 changed lines. Split if larger."
+  },
+  {
+    "key": "pr-skill",
+    "category": "skills",
+    "title": "PR descriptions with a real \"how to test\" section",
+    "description": "Writes What / Why / How to test / Risk from your branch, and follows your PR template when there is one.",
+    "hours_ago": 4,
+    "points": 97,
+    "staff_pick": false,
+    "works_with": [
+      "Claude Code"
+    ],
+    "file_path": ".claude/skills/pr-description/SKILL.md",
+    "license": "MIT",
+    "body": "---\nname: pr-description\ndescription: Writes a pull request description from the current branch. Use when opening a PR or when asked to describe changes.\n---\n\n# PR description\n\nRead `git log main..HEAD` and `git diff main...HEAD --stat`.\n\nWrite:\n## What\nOne or two sentences on the user-visible change.\n## Why\nThe problem it solves. Link the issue if a commit mentions one.\n## How to test\nNumbered steps a reviewer can follow in under five minutes.\n## Risk\nWhat could break, and how you would roll it back.\n\nMirror .github/pull_request_template.md if the repo has one."
+  },
+  {
+    "key": "sql-explainer",
+    "category": "skills",
+    "title": "SQL explainer: why is this query slow?",
+    "description": "Finds the expensive node in EXPLAIN output and suggests at most two indexes, with their write cost.",
+    "hours_ago": 100,
+    "points": 154,
+    "staff_pick": true,
+    "works_with": [
+      "Claude.ai",
+      "Claude Code"
+    ],
+    "file_path": ".claude/skills/sql-explainer/SKILL.md",
+    "license": "MIT",
+    "body": "---\nname: sql-explainer\ndescription: Explains a slow SQL query and proposes indexes. Use when someone pastes a query or EXPLAIN output and asks why it is slow.\n---\n\n# SQL explainer\n\nWhen given a query:\n1. Restate in one sentence what it returns.\n2. If EXPLAIN output is present, find the most expensive node.\n   Name it plainly (\"full scan of orders, 2.1M rows\").\n3. Suggest at most two indexes, with the exact CREATE INDEX.\n4. Say what each index costs on writes.\n\nWhen given only the query, ask for `EXPLAIN (ANALYZE, BUFFERS)`\nbefore guessing. Postgres syntax unless told otherwise."
+  },
+  {
+    "key": "mcp-json",
+    "category": "harness",
+    "title": "Starter .mcp.json: GitHub, Postgres, Playwright",
+    "description": "Three MCP servers most web projects end up wanting, with the database URL read from your environment.",
+    "hours_ago": 36,
+    "points": 139,
+    "staff_pick": false,
+    "works_with": [
+      "Claude Code",
+      "Cursor"
+    ],
+    "file_path": ".mcp.json",
+    "license": "CC0",
+    "body": "{\n  \"mcpServers\": {\n    \"github\": {\n      \"type\": \"http\",\n      \"url\": \"https://api.githubcopilot.com/mcp/\"\n    },\n    \"postgres\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-postgres\", \"${DATABASE_URL}\"]\n    },\n    \"playwright\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@playwright/mcp@latest\"]\n    }\n  }\n}"
+  },
+  {
+    "key": "migration-planner",
+    "category": "agents",
+    "title": "Migration planner that writes the plan, not the SQL",
+    "description": "Expand / migrate / contract plans for schema changes on live tables, with lock and rollback notes.",
+    "hours_ago": 60,
+    "points": 121,
+    "staff_pick": false,
+    "works_with": [
+      "Claude Code"
+    ],
+    "file_path": ".claude/agents/migration-planner.md",
+    "license": "MIT",
+    "body": "---\nname: migration-planner\ndescription: Plans a database migration before any SQL is written. Use when a schema change touches a table with live data.\ntools: Read, Grep, Glob\n---\n\nProduce a written plan only. Do not write migration files.\n\nFor each table affected, state:\n- Current shape and approximate row count (check fixtures or docs)\n- The change, and whether it locks the table\n- Backfill strategy for existing rows\n- Rollback step\n\nPrefer expand / migrate / contract over in-place changes.\nFlag any NOT NULL column added without a default as blocking."
+  },
+  {
+    "key": "cursor-rules",
+    "category": "harness",
+    "title": "Cursor rule for React component conventions",
+    "description": "Scoped to components only, so it stays out of the way everywhere else.",
+    "hours_ago": 2,
+    "points": 41,
+    "staff_pick": false,
+    "works_with": [
+      "Cursor"
+    ],
+    "file_path": ".cursor/rules/react-components.mdc",
+    "license": "MIT",
+    "body": "---\ndescription: React component conventions\nglobs: [\"src/components/**/*.tsx\"]\nalwaysApply: false\n---\n\n- One component per file. File name matches the component.\n- Props type is named `<Component>Props` and exported.\n- Use the `cn()` helper for class names. No string concatenation.\n- Data fetching lives in hooks under `src/hooks`, never in components.\n- Every interactive element needs an accessible name.\n- Write a Storybook story for any new component in `packages/ui`."
+  },
+  {
+    "key": "brand-voice",
+    "category": "skills",
+    "title": "Brand voice skill for UI copy and docs",
+    "description": "Five rules for plain, sentence-case copy, plus a before/after examples file the skill loads.",
+    "hours_ago": 7,
+    "points": 63,
+    "staff_pick": false,
+    "works_with": [
+      "Claude.ai",
+      "Claude Code"
+    ],
+    "file_path": ".claude/skills/brand-voice/SKILL.md",
+    "license": "CC-BY-4.0",
+    "body": "---\nname: brand-voice\ndescription: Rewrites product copy in our house style. Use for UI strings, emails, docs and release notes.\n---\n\n# Brand voice\n\nRules, in priority order:\n1. Plain words. \"Use\", not \"utilize\". \"Start\", not \"initiate\".\n2. Sentence case everywhere, including buttons.\n3. Talk to the reader as \"you\". Never \"the user\".\n4. One idea per sentence. Under 20 words when you can.\n5. No exclamation marks in errors.\n\nSee `examples.md` in this folder for before/after pairs.\nReturn the rewrite first, then a short list of what changed."
+  }
+]
