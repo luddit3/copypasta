@@ -1,9 +1,24 @@
 {
-  // ...
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker for copypasta.dev. `npm run build` produces .open-next/
+  // with @opennextjs/cloudflare; Cloudflare's deploy step then uploads it.
+  "name": "copypasta",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Plain (non-secret) settings. DATABASE_URL and GITHUB_CLIENT_SECRET are
+  // secrets: set them in the dashboard under Settings > Variables and Secrets.
   "vars": {
     "ADMIN_GITHUB_LOGINS": "luddit3",
     "APP_URL": "https://www.copypasta.dev",
     "GITHUB_CLIENT_ID": "Ov23liFr1zPBsAN6YiXE"
   },
-  // ...
+  // Lets pull requests get preview deployments (`npx wrangler preview`).
+  "previews": {},
+  // Runtime logs in the dashboard (Workers > copypasta > Observability).
+  "observability": { "enabled": true }
 }

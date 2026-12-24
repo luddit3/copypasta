@@ -22,7 +22,7 @@ The Worker needs five settings. Without them, every page that reads data shows "
 
 In the Cloudflare dashboard, open **Workers & Pages** → your copypasta Worker → **Settings**.
 
-**Variables and Secrets** (what the running site uses). Add each one; choose **Secret** for the two marked secret:
+**Variables and Secrets** (what the running site uses). The three plain settings (`GITHUB_CLIENT_ID`, `ADMIN_GITHUB_LOGINS`, `APP_URL`) live in `wrangler.jsonc` in the repo, because each deploy replaces plain variables with what that file says. To change them, edit the file. Add the two **secrets** in the dashboard:
 
 | Name | Type | Value |
 | --- | --- | --- |
@@ -33,6 +33,8 @@ In the Cloudflare dashboard, open **Workers & Pages** → your copypasta Worker 
 | `APP_URL` | Text | `https://www.copypasta.dev` |
 
 **Build → Variables and secrets** (what the build uses). Add `DATABASE_URL` here too, with the same value. The build uses it to create the database tables. Without it, the tables are never created.
+
+The build runs `npm run build`, which builds the Worker with `@opennextjs/cloudflare`. The deploy step uploads `.open-next/` using `wrangler.jsonc`.
 
 ## 4. Redeploy
 
