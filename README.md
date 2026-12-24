@@ -8,7 +8,7 @@ Agent definitions, skills and harness setups for AI coding tools, ranked by the 
 
 ## Stack
 
-Next.js 16 (App Router, server actions) · Postgres via [`postgres`](https://github.com/porsager/postgres) · GitHub sign-in (OAuth, no scopes) · hosted on Vercel.
+Next.js 16 (App Router, server actions) · Postgres via [`postgres`](https://github.com/porsager/postgres) · GitHub sign-in (OAuth, no scopes) · hosted on Cloudflare Workers (also runs on Node or Vercel).
 
 There is no ORM: the schema is plain SQL in [`db/schema.sql`](db/schema.sql) and is applied on every build when `DATABASE_URL` is set.
 
@@ -44,4 +44,4 @@ npm run build
 | `lib/entries.ts`, `lib/admin.ts` | Queries |
 | `db/schema.sql` | Database schema |
 
-Deploying: see [DEPLOY.md](DEPLOY.md).
+Deploying (Cloudflare Workers + Neon): see [DEPLOY.md](DEPLOY.md).
