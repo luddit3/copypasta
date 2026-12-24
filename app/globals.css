@@ -7,6 +7,11 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body),system-ui,sans-serif;overflow-x:clip}
+/* keep the footer at the bottom of the window on short pages */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body>*{flex-shrink:0}
+body>.wrap{width:100%}
+footer{margin-top:auto}
 a{color:inherit}
 h1,h2,h3{font-family:var(--f-head),sans-serif;line-height:1.05;margin:0}
 pre,.scroll{overflow-x:auto}code,pre{font-family:var(--f-mono),ui-monospace,monospace}

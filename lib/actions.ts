@@ -4,16 +4,11 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { randomBytes } from 'node:crypto'
 import { db } from './db'
-import { destroySession, getUser, requireAdmin, requireUser } from './auth'
+import { getUser, requireAdmin, requireUser } from './auth'
 import { isCategory, LICENSES, WORKS_WITH } from './categories'
 import { runChecks, safeHttpsUrl, slugify, worstLevel } from './checks'
 
 const MAX_PENDING_PER_USER = 5
-
-export async function signOut() {
-  await destroySession()
-  redirect('/')
-}
 
 export async function toggleVote(formData: FormData) {
   const user = await requireUser()

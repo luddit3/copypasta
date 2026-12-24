@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Archivo, Inter, JetBrains_Mono } from 'next/font/google'
 import Link from 'next/link'
 import { getUser } from '@/lib/auth'
-import { signOut } from '@/lib/actions'
 import { NavLinks } from '@/components/NavLinks'
 import './globals.css'
 
@@ -33,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             <NavLinks admin={!!user?.is_admin} />
             {user ? (
-              <form action={signOut} className="user">
+              <form method="post" action="/auth/signout" className="user">
                 {user.avatar_url && <img src={user.avatar_url} alt="" width={32} height={32} />}
                 <span className="sr">Signed in as {user.login}</span>
                 <button type="submit">Sign out</button>

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { db } from '@/lib/db'
-import { STATE_COOKIE, adminLogins, appUrl, createSession, safeNext } from '@/lib/auth'
+import { SESSION_COOKIE, STATE_COOKIE, adminLogins, appUrl, createSession, safeNext, sessionIsValid } from '@/lib/auth'
 
 type GitHubUser = { id: number; login: string; name: string | null; avatar_url: string }
 
@@ -14,11 +14,19 @@ export async function GET(req: NextRequest) {
   } catch {}
   const code = req.nextUrl.searchParams.get('code')
   const state = req.nextUrl.searchParams.get('state')
-  if (!code || !state || state !== saved.state) return fail('The sign-in link expired. Try again.')
+  const next = `${base}${safeNext(saved.next)}`
+  // The browser can load this page twice (a double click on Authorize, or a
+  // retry). GitHub accepts each code once, so the second load would fail even
+  // though the first one already signed the person in.
+  const alreadySignedIn = () => sessionIsValid(req.cookies.get(SESSION_COOKIE)?.value)
+  if (!code || !state || state !== saved.state) {
+    if (await alreadySignedIn()) return NextResponse.redirect(next)
+    return fail('The sign-in link expired. Try again.')
+  }
 
   const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
     method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'copypasta.dev' },
     body: JSON.stringify({
       client_id: process.env.GITHUB_CLIENT_ID,
       client_secret: process.env.GITHUB_CLIENT_SECRET,
@@ -26,8 +34,13 @@ export async function GET(req: NextRequest) {
       redirect_uri: `${base}/auth/callback`,
     }),
   })
-  const tok = (await tokenRes.json().catch(() => ({}))) as { access_token?: string }
-  if (!tok.access_token) return fail('GitHub did not accept the sign-in. Try again.')
+  const tok = (await tokenRes.json().catch(() => ({}))) as { access_token?: string; error?: string }
+  if (!tok.access_token) {
+    if (await alreadySignedIn()) return NextResponse.redirect(next)
+    const why = tok.error ?? `HTTP ${tokenRes.status}`
+    console.error('github token exchange failed', why)
+    return fail(`GitHub did not accept the sign-in (${why}). Try again.`)
+  }
 
   const ghRes = await fetch('https://api.github.com/user', {
     headers: { Authorization: `Bearer ${tok.access_token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'copypasta.dev' },
@@ -44,7 +57,7 @@ export async function GET(req: NextRequest) {
     returning id::int as id`
   const session = await createSession(u.id)
 
-  const res = NextResponse.redirect(`${base}${safeNext(saved.next)}`)
+  const res = NextResponse.redirect(next)
   res.cookies.set(session.name, session.value, session.options)
   res.cookies.delete({ name: STATE_COOKIE, path: '/auth' })
   return res
