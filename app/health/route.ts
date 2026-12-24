@@ -27,6 +27,7 @@ export async function GET() {
       database = { ok: true, entries: r.n }
     } catch (e) {
       const code = String((e as { code?: string }).code ?? 'UNKNOWN')
+      console.error('health check failed', code, (e as Error).message)
       database = { ok: false, code, problem: EXPLAIN[code] ?? 'Could not query the database.' }
     }
   }
