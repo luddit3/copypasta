@@ -11,7 +11,11 @@ if (!process.env.DATABASE_URL) {
   console.error('DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.')
   process.exit(1)
 }
-const sql = postgres(process.env.DATABASE_URL, { prepare: false, max: 1, onnotice: () => {} })
+// Neon's connection string includes channel_binding=require, which the postgres
+// client forwards to the server as a setting and the server rejects. Drop it.
+const url = new URL(process.env.DATABASE_URL.trim())
+url.searchParams.delete('channel_binding')
+const sql = postgres(url.toString(), { prepare: false, max: 1, onnotice: () => {} })
 const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')
 await sql.unsafe(schema)
 console.log('Schema is up to date.')

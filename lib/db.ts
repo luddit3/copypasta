@@ -10,9 +10,21 @@ declare global {
 // one small client per request. On Node (local dev, Vercel) we keep one pool.
 const onWorkers = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
 
+/**
+ * Neon's copy-paste connection string includes `channel_binding=require`.
+ * The postgres client sends unknown URL options to the server as settings,
+ * and the server rejects that one, so drop it.
+ */
+export function cleanDatabaseUrl(raw: string) {
+  const u = new URL(raw.trim())
+  u.searchParams.delete('channel_binding')
+  return u.toString()
+}
+
 function connect(max: number) {
-  const url = process.env.DATABASE_URL
-  if (!url) throw new Error('DATABASE_URL is not set')
+  const raw = process.env.DATABASE_URL
+  if (!raw) throw new Error('DATABASE_URL is not set')
+  const url = cleanDatabaseUrl(raw)
   // prepare:false keeps it working behind transaction poolers (Neon, Supabase, Hyperdrive)
   return postgres(url, { prepare: false, max, idle_timeout: 20, connect_timeout: 10 })
 }
