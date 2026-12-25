@@ -40,29 +40,33 @@ export async function requireAdmin(): Promise<User> {
   return u
 }
 
+const sessionCookieOptions = (maxAge: number) => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge,
+})
+
 /** Creates a session row and returns the cookie to set on the response. */
 export async function createSession(userId: number) {
   const token = randomBytes(32).toString('base64url')
   await db()`insert into sessions (token_hash, user_id, expires_at)
              values (${hash(token)}, ${userId}, now() + ${SESSION_DAYS + ' days'}::interval)`
-  return {
-    name: SESSION_COOKIE,
-    value: token,
-    options: {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax' as const,
-      path: '/',
-      maxAge: SESSION_DAYS * 86400,
-    },
-  }
+  return { name: SESSION_COOKIE, value: token, options: sessionCookieOptions(SESSION_DAYS * 86400) }
 }
 
-export async function destroySession() {
-  const jar = await cookies()
-  const token = jar.get(SESSION_COOKIE)?.value
+/** True when this session token belongs to a live session. */
+export async function sessionIsValid(token: string | undefined) {
+  if (!token) return false
+  const rows = await db()`select 1 from sessions where token_hash = ${hash(token)} and expires_at > now()`
+  return rows.length > 0
+}
+
+/** Deletes the session row and returns the cookie that clears it in the browser. */
+export async function endSession(token: string | undefined) {
   if (token) await db()`delete from sessions where token_hash = ${hash(token)}`
-  jar.delete(SESSION_COOKIE)
+  return { name: SESSION_COOKIE, value: '', options: sessionCookieOptions(0) }
 }
 
 /** Only same-site paths, never //evil.com or absolute URLs. */
