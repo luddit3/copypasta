@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { CATEGORIES } from '@/lib/categories'
 import { toggleVote } from '@/lib/actions'
-import { ago } from '@/lib/format'
+import { ago, plural } from '@/lib/format'
 import type { Entry } from '@/lib/entries'
 
 const Up = () => (
@@ -38,7 +38,7 @@ export function EntryMeta({ entry }: { entry: Entry }) {
       {entry.staff_pick && <span className="badge">Staff pick</span>}
       <span>by {entry.author}</span>
       <span>{ago(entry.published_at ?? entry.created_at)}</span>
-      <Link href={`/e/${entry.slug}#discussion`}>{entry.comment_count} comments</Link>
+      <Link href={`/e/${entry.slug}#discussion`}>{plural(entry.comment_count, 'comment')}</Link>
       {entry.works_with.length > 0 && <span>{entry.works_with.join(', ')}</span>}
     </div>
   )

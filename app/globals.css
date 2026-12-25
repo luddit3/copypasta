@@ -46,11 +46,11 @@ nav a[aria-current]{background:var(--on);color:var(--red)}
 .pick{background:var(--code);color:var(--codeink);border-radius:16px;box-shadow:0 24px 50px -20px rgba(0,0,0,.55);overflow:hidden;transform:rotate(.6deg)}
 .pick .bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
 .dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#4a403c}.dots i:first-child{background:var(--red)}.dots i:nth-child(2){background:var(--yel)}
-.pick .bar code{opacity:.75}
-.pick .bar .badge{margin-left:auto}
+.pick .bar code{opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick .bar .badge{margin-left:auto;flex:none}
 .pick pre{margin:0;padding:16px 18px;font-size:13.5px;line-height:1.6;max-height:300px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
 .pick .foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px 16px}
-.pick .foot h3{font-size:20px;color:#fff;flex:1}
+.pick .foot h3{font-size:20px;color:#fff;flex:1 1 220px}
 .pick .foot a{color:#fff}
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--yel);color:#1b1513;white-space:nowrap}
 .cat{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--mute);text-decoration:none;white-space:nowrap}
@@ -58,8 +58,8 @@ nav a[aria-current]{background:var(--on);color:var(--red)}
 /* list */
 main{padding-block:28px 56px}
 .lhead{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-.lhead h2{font-size:clamp(26px,3vw,36px);flex:1}
-.tabs{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);padding:4px;border-radius:12px}
+.lhead h2{font-size:clamp(26px,3vw,36px);flex:1 0 auto}
+.tabs{display:flex;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:none;background:var(--soft);border:1px solid var(--line);padding:4px;border-radius:12px}
 .tabs button{border:0;background:none;min-height:40px;padding:0 14px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--mute)}
 .tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px}
@@ -183,7 +183,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
 footer b{color:#fff;font-family:var(--f-head),sans-serif;font-size:17px}
 
 @media(max-width:900px){.hgrid,.cols{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.pick{transform:none}}
-@media(max-width:600px){.row{grid-template-columns:48px minmax(0,1fr)}.rank{display:none}.vote{width:48px}.form .two{grid-template-columns:minmax(0,1fr)}.dhead{grid-template-columns:48px minmax(0,1fr)}nav{order:3;flex-basis:100%}}
+@media(max-width:600px){.tabs a{padding:0 10px}.row{grid-template-columns:48px minmax(0,1fr)}.rank{display:none}.vote{width:48px}.form .two{grid-template-columns:minmax(0,1fr)}.dhead{grid-template-columns:48px minmax(0,1fr)}nav{order:3;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* app additions */
@@ -192,7 +192,7 @@ footer b{color:#fff;font-family:var(--f-head),sans-serif;font-size:17px}
 .user button,.linkbtn{background:none;border:0;color:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:0 8px;font-size:15px}
 .signin{color:var(--on);font-weight:600;text-decoration:none;padding:10px 12px;border-radius:8px}
 .signin:hover{background:rgba(255,255,255,.14)}
-.tabs a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;font-weight:600;color:var(--mute);text-decoration:none}
+.tabs a{display:inline-flex;flex:none;white-space:nowrap;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;font-weight:600;color:var(--mute);text-decoration:none}
 .tabs a[aria-current]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .vote:disabled{cursor:default}
 a.vote{text-decoration:none;color:inherit}
