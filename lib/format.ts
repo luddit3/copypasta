@@ -10,3 +10,6 @@ export function ago(d: Date | string | null): string {
 
 /** Hacker News style gravity. Used for the Hot sort (mirrors the SQL in lib/entries.ts). */
 export const hotScore = (points: number, hoursOld: number) => (points - 1) / Math.pow(hoursOld + 2, 1.8)
+
+/** "1 point", "2 points". */
+export const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
